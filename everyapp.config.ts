@@ -232,8 +232,10 @@ export default {
     },
   },
   // Both Workers, from cloudflare.config.ts and vite-plugin-every-app.ts.
-  build: "pnpm build:report-widgets && AUTH_MODE=everyapp pnpm exec vite build",
-  dev: "pnpm build:report-widgets && AUTH_MODE=everyapp pnpm exec vite dev --host 127.0.0.1",
+  // Use node to set AUTH_MODE so build/dev commands work on both POSIX and Windows.
+  build:
+    "pnpm build:report-widgets && node -e \"const { execSync } = require('node:child_process'); execSync('pnpm exec vite build', { stdio: 'inherit', env: { ...process.env, AUTH_MODE: 'everyapp' } })\"",
+  dev: "pnpm build:report-widgets && node -e \"const { execSync } = require('node:child_process'); execSync('pnpm exec vite dev --host 127.0.0.1', { stdio: 'inherit', env: { ...process.env, AUTH_MODE: 'everyapp' } })\"",
   // Every member opens OpenSEO once it is installed, like the other three
   // launch apps (OpenCRM, OpenAnalytics, Agentic Inbox): the documented
   // default for them. Without it a fresh install opens to owners and admins
